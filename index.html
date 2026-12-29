@@ -435,6 +435,10 @@ button.card3:hover{border:0;background:#123963}
 .intro-row{flex-direction:column;align-items:stretch;gap:12px}
 .intro-row>*{flex:0 0 auto}
 .intro-row .proc-t{margin:6px 0 0;font-size:17px;font-weight:700;color:var(--navy);letter-spacing:-.2px}
+/* 진행현황 확인 — 공급 제안서 제목 줄 오른쪽, 신규 업체 제안 왼쪽(2026-12-29 prop6) */
+.fh-r{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap}
+.fh-st{height:36px;padding:0 16px;border:1px solid #cccccc;border-radius:2px;background:#fff;color:#2d2d2d;font-family:var(--f-body);font-size:13.5px;font-weight:600;cursor:pointer}
+.fh-st:hover,.fh-st:focus-visible{border-color:#123963;color:#123963;outline:none}
 </style>
 </head>
 <body>
@@ -693,7 +697,7 @@ button.card3:hover{border:0;background:#123963}
       <h2 class="proc-t">${esc(t('proc_t'))}</h2>
       <ol class="flow" aria-label="${esc(t('crumb'))}">${t('flow').map(([h, p], i) => i === 0 ? `<li class="intro0"><button type="button" data-intro aria-haspopup="dialog"><span class="dot">0</span><span class="n">STEP 0</span><b>${esc(h)}</b><small>${esc(p)} ›</small></button></li>` : `<li class="${i === cur ? 'on' : (i < cur ? 'past' : '')}"><span class="dot">${i < cur ? '✓' : i}</span><span class="n">STEP ${i}</span><b>${esc(h)}</b><small>${esc(p)}</small></li>`).join('')}</ol>
     </div></section>
-    <main class="wrap wide main"><div class="formhead"><h2>${esc(t('f_title'))}</h2>${S.step === 4 ? '' : `<span class="ipills kind-pills" role="group" aria-label="${esc(t('kind_lab'))}">${[['new', t('kind_new')], ['existing', t('kind_ex')]].map(([k, l]) => `<button type="button" class="${S.d.kind === k ? 'on' : ''}" data-kind="${k}" aria-pressed="${S.d.kind === k}">${esc(l)}</button>`).join('')}</span>`}</div>
+    <main class="wrap wide main"><div class="formhead"><h2>${esc(t('f_title'))}</h2>${S.step === 4 ? '' : `<span class="fh-r"><button type="button" class="fh-st" data-go="status">${esc(t('lk_t'))}</button><span class="ipills kind-pills" role="group" aria-label="${esc(t('kind_lab'))}">${[['new', t('kind_new')], ['existing', t('kind_ex')]].map(([k, l]) => `<button type="button" class="${S.d.kind === k ? 'on' : ''}" data-kind="${k}" aria-pressed="${S.d.kind === k}">${esc(l)}</button>`).join('')}</span></span>`}</div>
       <div id="form" class="formgrid">${viewForm()}</div>
     </main>`;
   }
@@ -873,7 +877,7 @@ button.card3:hover{border:0;background:#123963}
     document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang;
     $('#langBox').innerHTML = [['ko','KOR'],['en','ENG'],['zh','中文']].map(([k, l]) => `<button type="button" data-lang="${k}" aria-pressed="${lang === k}">${l}</button>`).join('');
     $('#stBtn span').textContent = t('lk_t'); 
-    renderWish(); $('#stBtn').setAttribute('aria-pressed', String(S.view === 'status')); $('.hbtns').hidden = S.view === 'home' || S.view === 'buy';   /* 공급 희망 품목 · 진행현황 확인 = 공급 제안 문의 화면 안에서만 */
+    renderWish(); $('#stBtn').setAttribute('aria-pressed', String(S.view === 'status')); $('.hbtns').hidden = true;   /* 진행현황 확인 단추는 공급 제안서 제목 줄(신규 업체 제안 왼쪽)로 옮김(2026-12-29 prop6) */   /* 공급 희망 품목 · 진행현황 확인 = 공급 제안 문의 화면 안에서만 */
     $('#view').innerHTML = S.view === 'supply' ? viewSupply() : (S.view === 'status' ? viewStatus() : (S.view === 'buy' ? viewBuy() : viewHome()));
   }
   const goView = (v) => { S.view = v; if (v === 'buy' && S.qdone) { S.qdone = false; S.qno = ''; } if (v === 'supply') loadWish(); if (v === 'supply' && S.step === 4) { S.step = 1; } try { history.replaceState(null, '', v === 'home' ? location.pathname : `#${v}`); } catch { location.hash = v === 'home' ? '' : v; } render(); window.scrollTo(0, 0); };
